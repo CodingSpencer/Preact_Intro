@@ -1,6 +1,10 @@
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 
+import { LocationProvider, Router, Route } from 'preact-iso';
+import { About } from './About';
+import { MetricsTracker } from './Tracker';
+
 type ProjectStatus = 'Active' | 'In Progress' | 'Completed';
 
 interface Project {
@@ -38,25 +42,18 @@ function ProjectCard({ name, status, onDelete }: ProjectCardProps) {
   );
 }
 
-export function App() {
+function Dashboard() {
   const [projects, setProjects] = useState<Project[]>([
     { id: 1, name: 'Portfolio Website', status: 'Completed' },
     { id: 2, name: 'Preact Mobile App', status: 'In Progress' },
   ]);
-
   const [newProjectName, setNewProjectName] = useState<string>('');
   const [newProjectStatus, setNewProjectStatus] = useState<ProjectStatus>('In Progress');
 
   const handleAddProject = (e: JSX.TargetedEvent<HTMLFormElement, Event>) => {
     e.preventDefault();
     if (!newProjectName.trim()) return;
-
-    const newProject: Project = {
-      id: Date.now(),
-      name: newProjectName,
-      status: newProjectStatus
-    };
-
+    const newProject: Project = { id: Date.now(), name: newProjectName, status: newProjectStatus };
     setProjects([...projects, newProject]);
     setNewProjectName('');
   };
@@ -70,21 +67,18 @@ export function App() {
       <header style={styles.header}>
         <h1>🚀 My Preact Dashboard</h1>
         <p>Manage your active development projects.</p>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px' }}>
+          <a href="/about" style={{ color: '#673ab7', fontWeight: 'bold', textDecoration: 'none' }}>Go to About Page →</a>
+          <a href="/tracker" style={{ color: '#673ab7', fontWeight: 'bold', textDecoration: 'none' }}>Go to Dedicated Tracker Page →</a>
+        </nav>
       </header>
 
+      {/* Added here so it runs live on the Home page too */}
+      <MetricsTracker />
+
       <form onSubmit={handleAddProject} style={styles.form}>
-        <input 
-          type="text" 
-          placeholder="Project name..." 
-          value={newProjectName}
-          onInput={(e) => setNewProjectName(e.currentTarget.value)}
-          style={styles.input}
-        />
-        <select 
-          value={newProjectStatus} 
-          onChange={(e) => setNewProjectStatus(e.currentTarget.value as ProjectStatus)}
-          style={styles.select}
-        >
+        <input type="text" placeholder="Project name..." value={newProjectName} onInput={(e) => setNewProjectName(e.currentTarget.value)} style={styles.input} />
+        <select value={newProjectStatus} onChange={(e) => setNewProjectStatus(e.currentTarget.value as ProjectStatus)} style={styles.select}>
           <option value="In Progress">In Progress</option>
           <option value="Active">Active</option>
           <option value="Completed">Completed</option>
@@ -97,16 +91,23 @@ export function App() {
           <p style={{ textAlign: 'center', color: '#6b7280' }}>No projects yet. Add one above!</p>
         ) : (
           projects.map(project => (
-            <ProjectCard 
-              key={project.id}
-              name={project.name}
-              status={project.status}
-              onDelete={() => handleDeleteProject(project.id)}
-            />
+            <ProjectCard key={project.id} name={project.name} status={project.status} onDelete={() => handleDeleteProject(project.id)} />
           ))
         )}
       </div>
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LocationProvider>
+      <Router>
+        <Route path="/" component={Dashboard} />
+        <Route path="/about" component={About} />
+        <Route path="/tracker" component={MetricsTracker} />
+      </Router>
+    </LocationProvider>
   );
 }
 
